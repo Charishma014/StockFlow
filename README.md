@@ -2,6 +2,7 @@
 
 [![Java](https://img.shields.io/badge/Java-21-orange.svg)](https://www.oracle.com/java/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0.9-brightgreen.svg)](https://spring.io/projects/spring-boot)
+[![Maven](https://img.shields.io/badge/Maven-3.9-C71A36.svg)](https://maven.apache.org/)
 [![React](https://img.shields.io/badge/React-19-blue.svg)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-8-purple.svg)](https://vitejs.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-CSS-38bdf8.svg)](https://tailwindcss.com/)
@@ -9,7 +10,7 @@
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ed.svg)](https://www.docker.com/)
 [![Jenkins](https://img.shields.io/badge/CI%2FCD-Jenkins%20Pipeline-red.svg)](https://www.jenkins.io/)
 
-StockFlow is a production-grade, full-stack inventory and order management system built with **Java 21, Spring Boot 4.0.9, React, Vite, Tailwind CSS, XAMPP MySQL, Docker, and Jenkins CI/CD**. Designed for modern warehouse management, StockFlow delivers automated inventory auditing, safety-stock alerting, multi-item order fulfillment, and negative inventory prevention.
+StockFlow is a production-grade, full-stack inventory and order management system built with **Java 21, Spring Boot 4.0.9, Apache Maven, React 19, Vite, Tailwind CSS, XAMPP MySQL, Docker Desktop, and Jenkins CI/CD**. Designed for modern warehouse management, StockFlow delivers automated inventory auditing, safety-stock alerting, multi-item order fulfillment, and negative inventory prevention.
 
 ---
 
@@ -18,7 +19,7 @@ StockFlow is a production-grade, full-stack inventory and order management syste
 ```mermaid
 graph TD
     subgraph Client Layer
-        UI["React + Vite + Tailwind CSS SPA<br/>(Port: 5173 / Docker: 3000)"]
+        UI["React + Vite + Tailwind CSS SPA<br/>(Local: 5173 / Docker: 3000)"]
     end
 
     subgraph Backend Layer
@@ -35,7 +36,7 @@ graph TD
 
     subgraph DevOps & Automation
         GIT["Git Version Control"]
-        MAVEN["Maven Automated Builds"]
+        MAVEN["Maven 3.9+ Automated Builds"]
         DOCKER["Docker & Docker Compose"]
         JENKINS["Jenkins CI/CD Pipeline"]
     end
@@ -50,8 +51,18 @@ graph TD
     GIT --> JENKINS
     JENKINS --> MAVEN
     JENKINS --> DOCKER
-    DOCKER -.->|host.docker.internal| DB
+    DOCKER -.->|host.docker.internal:3306| DB
 ```
+
+### Port Mapping & Live Endpoints
+
+| Service | Docker Host Port | Container Port | Local Dev Port | Live URL / Access | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Frontend UI** | **`3000`** | `80` (Nginx) | **`5173`** | [http://localhost:3000](http://localhost:3000) (Docker)<br/>[http://localhost:5173](http://localhost:5173) (Local Vite) | React 19 Single Page App |
+| **Backend REST API** | **`8085`** | `8085` | **`8085`** | [http://localhost:8085](http://localhost:8085) | Spring Boot REST API |
+| **MySQL Database** | **`3306`** | `3306` | **`3306`** | `localhost:3306`<br/>(`host.docker.internal:3306`) | XAMPP / MariaDB (`stockflow_db`) |
+| **phpMyAdmin** | **`80`** | - | `80` | [http://localhost/phpmyadmin](http://localhost/phpmyadmin) | Database Admin GUI |
+| **Jenkins CI/CD** | **`8080`** | `8080` / `50000` | `8080` | [http://localhost:8080](http://localhost:8080) | Automation Server (Optional) |
 
 ---
 
@@ -95,16 +106,17 @@ graph TD
 | :--- | :--- | :--- | :--- |
 | **Backend** | Java | 21 LTS | Core runtime |
 | **Framework** | Spring Boot | 4.0.9 / 4.1 | Application framework |
+| **Build Tool (Backend)** | Apache Maven | 3.9+ | Automated compilation, testing, and packaging |
 | **Data Access** | Spring Data JPA / Hibernate | 7.2 | ORM and persistence |
 | **Database** | XAMPP MySQL / MariaDB | 10.4 | Relational storage (localhost:3306) |
 | **Validation** | Jakarta Validation | 3.1 | Request data validation |
 | **Frontend** | React | 19 | Single Page Application (SPA) |
-| **Build Tool** | Vite | 8 | Blazing fast frontend bundling |
+| **Build Tool (Frontend)** | Vite | 8 | Blazing fast frontend bundling |
 | **Styling** | Tailwind CSS | 4 | Modern utility-first CSS |
 | **Routing** | React Router | 7 | Client-side page navigation |
 | **HTTP Client** | Axios | 1.8 | REST API consumption |
 | **Icons** | Lucide React | 1.x | Crisp dashboard iconography |
-| **Container** | Docker & Compose | Multi-stage | Containerization & orchestration |
+| **Containerization** | Docker & Docker Compose | Multi-stage | Full container stack orchestration |
 | **CI/CD** | Jenkins | LTS | Automated build, test, and container pipeline |
 
 ---
@@ -147,7 +159,7 @@ StockFlow/
 │   └── vite.config.js
 ├── scripts/
 │   └── test-api.ps1                     # Automated end-to-end PowerShell API test suite
-├── docker-compose.yml                   # Multi-service stack definition
+├── docker-compose.yml                   # Multi-service stack definition (Ports 3000, 8085)
 ├── Jenkinsfile                          # 7-stage CI/CD pipeline
 ├── .env.example                         # Environment configuration template
 ├── .gitignore
@@ -163,68 +175,89 @@ StockFlow/
 Ensure the following tools are installed on your machine:
 - **Windows 11**
 - **Java 21 LTS** (`java -version`)
+- **Apache Maven 3.9+** (`mvn -v`)
+- **Docker Desktop** (`docker --version`, `docker compose version`)
 - **Node.js 20+** and **npm** (`node -v`, `npm -v`)
-- **XAMPP** (with Apache and MySQL services)
+- **XAMPP** (with Apache and MySQL services running on port 3306)
 - **Git** (`git --version`)
-- **Docker Desktop** *(Optional for Phase 8)*
-- **Jenkins** *(Optional for Phase 9)*
+- **Jenkins** *(Optional for Phase 9 CI/CD)*
 
 ---
 
 ### Step 1: Database Setup (XAMPP MySQL)
 
 1. Open **XAMPP Control Panel** as Administrator.
-2. Click **Start** next to **MySQL** (ensure port 3306 is green).
+2. Click **Start** next to **MySQL** (ensure port `3306` is active and green).
 3. Open `http://localhost/phpmyadmin` in your browser.
 4. Verify or create database: `stockflow_db` (collation: `utf8mb4_unicode_ci`).
 5. Default credentials:
-   - Host: `localhost`
+   - Host: `localhost` (or `host.docker.internal` from Docker)
    - Port: `3306`
    - Username: `root`
    - Password: *(empty)*
 
 ---
 
-### Step 2: Backend Setup & Execution
+### Option A: Running with Docker Compose (Recommended)
 
-1. Open a terminal in `backend/`:
+Run the entire application stack in Docker containers orchestrated via `docker-compose.yml`:
+
+1. Ensure **XAMPP MySQL** is running on your host machine (port 3306).
+2. From the project root directory, build and launch the containers in the background:
    ```powershell
-   cd backend
+   docker compose up --build -d
    ```
-2. Run backend tests to verify database connectivity:
+3. Verify running containers:
    ```powershell
-   .\mvnw.cmd test
+   docker compose ps
    ```
-   *(All 9 tests should pass with `BUILD SUCCESS`)*
-3. Start the Spring Boot backend server:
+   *You can also monitor both containers live in **Docker Desktop** under the `stockflow` group:*
+   - **`stockflow-frontend`**: Exposed on host port `3000:80` $\rightarrow$ Open **http://localhost:3000**
+   - **`stockflow-backend`**: Exposed on host port `8085:8085` $\rightarrow$ Open **http://localhost:8085**
+4. To stop the container stack:
    ```powershell
-   .\run.bat
+   docker compose down
    ```
-   The backend will start on **http://localhost:8085** and automatically seed initial sample data.
 
 ---
 
-### Step 3: Frontend Setup & Execution
+### Option B: Running Locally with Maven & Vite
 
-1. Open a second terminal in `frontend/`:
-   ```powershell
-   cd frontend
-   ```
-2. Install frontend dependencies:
-   ```powershell
-   npm install
-   ```
-3. Start the Vite React development server:
-   ```powershell
-   npm run dev
-   ```
-4. Open **http://localhost:5173** in your browser.
+If you prefer to run services individually for active development:
+
+#### 1. Backend Execution (Spring Boot & Maven)
+Open a terminal in `backend/`:
+```powershell
+cd backend
+
+# Compile and run automated unit & integration tests
+mvn clean test
+# (or using wrapper: .\mvnw.cmd test)
+
+# Start backend using Maven
+mvn spring-boot:run
+# (or using wrapper: .\mvnw.cmd spring-boot:run, or .\run.bat)
+```
+The backend starts on **http://localhost:8085** and seeds sample catalog data.
+
+#### 2. Frontend Execution (React & Vite)
+Open a second terminal in `frontend/`:
+```powershell
+cd frontend
+
+# Install dependencies
+npm install
+
+# Start Vite development server
+npm run dev
+```
+The React development server starts on **http://localhost:5173**.
 
 ---
 
-### Step 4: Automated REST API Verification
+### Step 3: Automated REST API Verification
 
-To run the automated verification script that tests product creation, inventory addition, order fulfillment, stock reduction, order cancellation, stock restoration, and negative inventory prevention:
+To run the automated verification script testing catalog creation, inventory auditing, order fulfillment, stock deduction, order cancellation, stock restoration, and negative inventory prevention:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\test-api.ps1

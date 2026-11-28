@@ -28,9 +28,9 @@ pipeline {
                     script {
                         if (isUnix()) {
                             sh 'chmod +x ./mvnw || true'
-                            sh './mvnw clean compile -DskipTests'
+                            sh 'mvn clean compile -DskipTests || ./mvnw clean compile -DskipTests'
                         } else {
-                            bat 'set "JAVA_HOME=C:\\Program Files\\Java\\jdk-21.0.12" && mvnw.cmd clean compile -DskipTests'
+                            bat 'mvn clean compile -DskipTests || mvnw.cmd clean compile -DskipTests'
                         }
                     }
                 }
@@ -43,9 +43,9 @@ pipeline {
                 dir("${env.BACKEND_DIR}") {
                     script {
                         if (isUnix()) {
-                            sh './mvnw test'
+                            sh 'mvn test || ./mvnw test'
                         } else {
-                            bat 'set "JAVA_HOME=C:\\Program Files\\Java\\jdk-21.0.12" && mvnw.cmd test'
+                            bat 'mvn test || mvnw.cmd test'
                         }
                     }
                 }

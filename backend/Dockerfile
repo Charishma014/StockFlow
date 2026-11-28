@@ -9,7 +9,7 @@ COPY pom.xml ./
 COPY src ./src
 
 # Build package without tests requiring local XAMPP MySQL during build
-RUN mvn clean package -DskipTests || mvn compile
+RUN mvn clean package -DskipTests
 
 # Stage 2: Minimal, secure runtime container with Eclipse Temurin JRE 21
 FROM eclipse-temurin:21-jre-alpine
@@ -20,7 +20,7 @@ RUN addgroup -S stockflow && adduser -S stockflow -G stockflow
 USER stockflow
 
 # Copy built artifacts
-COPY --from=build /app/target/*.jar app.jar 2>/dev/null || COPY --from=build /app/target/classes /app/classes
+COPY --from=build /app/target/*.jar /app/app.jar
 
 # Default environment configuration connecting to host machine XAMPP MySQL
 ENV SERVER_PORT=8085
